@@ -73,7 +73,8 @@ def _contents(install: Path) -> list[MapSource]:
     out = [_content_source("catalog", lines)]
     ac = find_ac()
     if ac is not None:
-        out.append(_content_source("cars", [ac / "content" / "cars"]))
+        # Files, not the folder: the app fingerprints each source by its bytes.
+        out.append(_content_source("cars", sorted((ac / "content" / "cars").glob("*/ui/ui_car.json"))))
     return out
 
 

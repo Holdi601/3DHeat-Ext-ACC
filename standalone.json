@@ -1,0 +1,8 @@
+{
+  "spec": "heat3d_ext_acc.standalone_spec",
+  "collect_submodules": ["numpy", "heat3d_ext_ac"],
+  "platforms": {
+    "windows-x64": {"build": true, "tested": false, "note": "tracks, car file and catalogue from an ACC install (checked on a real install 2026-12-06); the car shapes need Assetto Corsa"},
+    "linux-x64": {"build": true, "tested": false, "note": "Steam/Proton installs found; CI builds and smoke-runs"}
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "format": "3dheat-plugin",
+  "version": 1,
+  "id": "acc",
+  "name": "Assetto Corsa Competizione",
+  "kind": "game",
+  "what": "Tracks as courses with the racing line, every car's shape and the catalogue; your laps come from 3DHeat GameCapture",
+  "games": [
+    {
+      "id": "assetto-corsa-competizione",
+      "name": "Assetto Corsa Competizione"
+    }
+  ],
+  "platforms": [
+    "windows-x64",
+    "linux-x64"
+  ],
+  "icon": "icon-64.png",
+  "programs": [
+    {
+      "id": "heat3d-acc",
+      "repo": "Holdi601/3DHeat-Ext-ACC",
+      "verbs": {
+        "check": [
+          "--check",
+          "--json"
+        ],
+        "status": [
+          "status",
+          "--json"
+        ],
+        "extract": [
+          "extract",
+          "{maps}",
+          "--progress-json"
+        ],
+        "catalog": [
+          "heat3d-acc-maps",
+          "catalogue",
+          "-o",
+          "{levels}/assetto-corsa-competizione/catalogue.json"
+        ]
+      }
+    }
+  ],
+  "companions": [
+    "heat3d-gamecapture"
+  ],
+  "capabilities": {
+    "maps": {
+      "program": "heat3d-acc"
+    },
+    "catalogue": {
+      "program": "heat3d-acc",
+      "verb": "catalog"
+    }
+  },
+  "newContent": {
+    "verb": "status",
+    "everyHours": 6,
+    "whileGameClosed": true,
+    "autoExtract": [
+      "new"
+    ]
+  },
+  "requirements": [
+    {
+      "id": "game",
+      "label": "The game installed on this computer",
+      "auto": false
+    }
+  ],
+  "detect": {
+    "steam": [
+      "Assetto Corsa Competizione"
+    ],
+    "processes": [
+      "AC2-Win64-Shipping.exe"
+    ]
+  }
+}

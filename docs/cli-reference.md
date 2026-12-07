@@ -60,7 +60,8 @@ options:
   --install INSTALL  the ACC folder, when it is in no Steam library
 
 usage: heat3d-acc-maps cars [-h] [-o OUT] [--only [ONLY ...]]
-                            [--ac-install AC_INSTALL] [--install INSTALL]
+                            [--ac-install AC_INSTALL] [--no-textures]
+                            [--install INSTALL]
 
 options:
   -h, --help            show this help message and exit
@@ -68,6 +69,8 @@ options:
   --only [ONLY ...]     just these cars (ACC carModel names)
   --ac-install AC_INSTALL
                         the Assetto Corsa folder
+  --no-textures         flat colours only (version 2); textures need
+                        heat3d-ext-ac 0.6.0 or later
   --install INSTALL     the ACC folder, when it is in no Steam library
 
 usage: heat3d-acc-maps catalogue [-h] [--json] [-o OUT] [--install INSTALL]

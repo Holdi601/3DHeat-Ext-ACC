@@ -10,7 +10,11 @@ number as its ordinal - and the entry says which Assetto Corsa car gave the
 shape and whether it is the same car (`"shape": {"from": ..., "match": "same"
 | "near"}`). Sizes are the stand-in's own, at true scale.
 
-The file format is the first game's tool's (`heat3d_ext_ac.cars`), version 2.
+The file format is the first game's tool's (`heat3d_ext_ac.cars`): version 3
+with textures - each stand-in in its own default skin, as that tool dresses an
+Assetto Corsa car (its base colour, normal and roughness maps, alpha modes,
+texture coordinates) - when the installed tool can (heat3d-ext-ac 0.6.0 and
+later), else version 2 in flat colours.
 """
 
 from __future__ import annotations
@@ -56,9 +60,17 @@ def ac_shape(car: ac_cars.Car):
     return s, why
 
 
-def build(ac_install: Path | None, out: Path, *, only: list[str] | None = None, log=print) -> dict:
-    """Every ACC car with a stand-in found into one car file; counts, and the cars left out with why."""
+def can_texture() -> bool:
+    """Whether the installed Assetto Corsa tool writes textured car files (version 3)."""
+    return hasattr(ac_cars, "write_file") and hasattr(ac_cars, "dress")
+
+
+def build(ac_install: Path | None, out: Path, *, only: list[str] | None = None, textures: bool = True, log=print) -> dict:
+    """Every ACC car with a stand-in found into one car file (textured where the Assetto Corsa tool can);
+    counts, and the cars left out with why."""
+    textures = textures and can_texture()
     found = {c.id: c for c in ac_cars.all_cars(ac_install)} if ac_install else {}
+    images: list[list[dict]] = []
     shapes: dict[str, object] = {}
     reasons: dict[str, str] = {}
     entries, blobs, skipped = [], [], {}
@@ -73,6 +85,10 @@ def build(ac_install: Path | None, out: Path, *, only: list[str] | None = None, 
                     shapes[folder], reasons[folder] = None, "not installed"
                 else:
                     shapes[folder], reasons[folder] = ac_shape(car)
+                    if textures and shapes[folder] is not None:
+                        # The stand-in in its own default skin; its model files' bytes are not needed after.
+                        ac_cars.dress(car, shapes[folder], log)
+                        shapes[folder].sources = []
             if shapes[folder] is not None:
                 chosen = folder
                 break
@@ -81,13 +97,14 @@ def build(ac_install: Path | None, out: Path, *, only: list[str] | None = None, 
             log(f"  {info.key}: skipped, {skipped[info.key]}")
             continue
         s = shapes[chosen]
-        raw, lods = ac_cars.car_blob(s)
+        raw, lods = ac_cars.car_blob(s, uvs=True) if textures else ac_cars.car_blob(s)
         blob = gzip.compress(raw, compresslevel=6)
         match = info.match if chosen == info.stand_ins[0] else "near"
         entries.append(_entry(info, s, lods, len(blob), len(raw), chosen, match))
         blobs.append(blob)
+        images.append(s.images if textures else [])
         log(f"  {info.key}: shape of {chosen} ({match})")
-    size = _write(entries, blobs, out) if entries else 0
+    size = _write(entries, blobs, out, images if textures else None) if entries else 0
     if entries:
         log(f"wrote {out} ({size} bytes): {len(entries)} cars, {len(skipped)} skipped")
     return {"cars": len(entries), "skipped": skipped, "bytes": size}
@@ -102,7 +119,11 @@ def _entry(info: CarInfo, s, lods, data_bytes: int, raw_bytes: int, stand_in: st
     }
 
 
-def _write(entries: list[dict], blobs: list[bytes], path: Path) -> int:
+def _write(entries: list[dict], blobs: list[bytes], path: Path, images: list[list[dict]] | None = None) -> int:
+    if hasattr(ac_cars, "write_file"):
+        head = {"format": "heat3d-cars", "game": GAME, "source": f"heat3d-acc {__version__}"}
+        return ac_cars.write_file(path, head, entries, blobs, images)
+
     def header() -> bytes:
         return json.dumps({"format": "heat3d-cars", "version": ac_cars.FORMAT_VERSION, "game": GAME,
                            "source": f"heat3d-acc {__version__}", "cars": entries}, separators=(",", ":")).encode()

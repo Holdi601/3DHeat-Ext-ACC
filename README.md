@@ -113,7 +113,10 @@ class. The shape is an Assetto Corsa car's: the same car where Assetto Corsa
 has it (`"shape": {"match": "same"}`), else the nearest counterpart (`"near"`:
 same make and body where there is one, else the same kind of car of about the
 same size). A counterpart Assetto Corsa does not have installed (a DLC car not
-owned) is skipped for the next one in the list.
+owned) is skipped for the next one in the list. With heat3d-ext-ac 0.6.0 or
+later installed, each stand-in is drawn in its own default Assetto Corsa skin
+(car file version 3: base colour, normal and roughness maps, glass and decals,
+as that tool writes them; `--no-textures` for flat colours, version 2).
 
 **The catalogue** (`catalogue.json`, `heat3d-acc-catalogue`): every car with
 its number, class and year and which shape stands in for it; every track with

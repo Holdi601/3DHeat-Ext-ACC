@@ -129,7 +129,7 @@ def cmd_cars(a) -> int:
         return 2
     out = Path(a.out) if a.out else _levels() / f"{SUBDIR}.h3dcars"
     try:
-        r = build(ac, out, only=a.only)
+        r = build(ac, out, only=a.only, textures=not a.no_textures)
     except OSError as e:
         print(f"writing {out}: {e}", file=sys.stderr)
         return 1
@@ -223,6 +223,8 @@ def parser() -> argparse.ArgumentParser:
     q.add_argument("-o", "--out", default=None, help="the .h3dcars file")
     q.add_argument("--only", nargs="*", default=None, help="just these cars (ACC carModel names)")
     q.add_argument("--ac-install", default=None, help="the Assetto Corsa folder")
+    q.add_argument("--no-textures", action="store_true",
+                   help="flat colours only (version 2); textures need heat3d-ext-ac 0.6.0 or later")
     install_arg(q)
     q.set_defaults(run=cmd_cars)
 

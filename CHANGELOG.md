@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- The car file draws each stand-in in its own default Assetto Corsa skin (car file version 3: base colour,
+  normal and roughness maps, glass and decals, texture coordinates) when heat3d-ext-ac 0.6.0 or later is
+  installed; with an older one, or `cars --no-textures`, flat colours (version 2) as before. The pinned
+  heat3d-ext-ac moves to 0.6.0 once that is released.
+
 ## 0.1.0
 
 - First version. Every Assetto Corsa Competizione track as a course from the racing line the install keeps

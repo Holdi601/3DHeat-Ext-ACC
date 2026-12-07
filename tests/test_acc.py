@@ -81,6 +81,44 @@ def test_cars_from_assetto_corsa(tmp_path, capsys):
     assert by["porsche_991_gt3_r"]["length"] > 4 and len(blobs) == 3
 
 
+@pytest.mark.skipif(not __import__("heat3d_ext_acc.cars").cars.can_texture(), reason="needs heat3d-ext-ac 0.6.0 or later")
+def test_cars_in_their_stand_ins_skins(tmp_path):
+    import io
+
+    from PIL import Image
+
+    from heat3d_ext_ac import kn5
+
+    from .kn5_car import car_nodes
+
+    ac = make_ac(tmp_path)
+    folder = ac / "content" / "cars" / "ks_mercedes_amg_gt3"
+    paint = io.BytesIO()
+    Image.new("RGBA", (8, 8), (0, 0, 200, 255)).save(paint, format="PNG")
+    skin = io.BytesIO()
+    Image.new("RGBA", (8, 8), (200, 0, 0, 255)).save(skin, format="PNG")
+    kn5.write(folder / "mercedes_amg_gt3.kn5", car_nodes(12), materials=[("EXT_Carpaint", "ksPerPixel", "paint.png", 0)],
+              textures={"paint.png": paint.getvalue()})
+    (folder / "skins" / "00_red").mkdir(parents=True)
+    (folder / "skins" / "00_red" / "paint.png").write_bytes(skin.getvalue())
+    out = tmp_path / "acc.h3dcars"
+    r = build(ac, out, only=["mercedes_amg_gt3", "porsche_991_gt3_r"], log=lambda s: None)
+    assert r["cars"] == 2
+    raw = out.read_bytes()
+    assert raw[:8] == b"H3DCARS3"
+    header, _ = ac_cars.read_pack(out)
+    by = {c["key"]: c for c in header["cars"]}
+    merc = by["mercedes_amg_gt3"]
+    m = next(x for x in merc["materials"] if x["name"] == "EXT_Carpaint")
+    im = merc["images"][m["texture"]]
+    with Image.open(io.BytesIO(raw[im["at"] : im["at"] + im["bytes"]])) as pic:
+        assert pic.convert("RGB").getpixel((4, 4))[0] > 150  # the skin's red, not the model's blue
+    assert all(pc["uvAt"] >= 0 for lod in merc["lods"] for part in lod["parts"] for pc in part["pieces"])
+    assert by["porsche_991_gt3_r"]["images"] == []
+    build(ac, tmp_path / "flat.h3dcars", only=["mercedes_amg_gt3"], textures=False, log=lambda s: None)
+    assert (tmp_path / "flat.h3dcars").read_bytes()[:8] == b"H3DCARS2"
+
+
 def test_catalogue(tmp_path, capsys):
     install = make_acc(tmp_path)
     out = tmp_path / "catalogue.json"

@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "heat3d-ext-acc"
-version = "0.1.0"
+version = "0.2.0"
 description = "Assetto Corsa Competizione tracks, cars and catalogue from your own install, for the 3DHeat viewer: each track as a course with its road and racing line, a car file with every car's shape, and the catalogue"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
 dependencies = [
-    "heat3d-ext-ac @ https://github.com/Holdi601/3DHeat-Ext-AssettoCorsa/archive/refs/tags/v0.4.0.zip",
+    "heat3d-ext-ac @ https://github.com/Holdi601/3DHeat-Ext-AssettoCorsa/archive/refs/tags/v0.6.0.zip",
     "numpy>=2.0",
 ]
 

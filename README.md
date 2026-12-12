@@ -56,7 +56,7 @@ You need: Windows (or Linux with Steam), [Python](https://www.python.org/downloa
 Assetto Corsa too.
 
 ```bash
-python -m pip install https://github.com/Holdi601/3DHeat-Ext-ACC/archive/refs/tags/v0.1.0.zip
+python -m pip install https://github.com/Holdi601/3DHeat-Ext-ACC/archive/refs/tags/v0.2.0.zip
 heat3d-acc-maps games                       # where the games are
 heat3d-acc-maps tracks                      # the tracks
 heat3d-acc-maps course laps\<date>_acc_session.json

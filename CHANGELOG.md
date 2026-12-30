@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.3.2
+
+- A course that holds the track's scenery is no longer written over by the bare road when the archive's key is
+  missing: the extract says so and keeps the course.
+
 ## 0.3.1
 
 - The track map outline each track keeps floating 150-450 m above itself (for the television graphics) is

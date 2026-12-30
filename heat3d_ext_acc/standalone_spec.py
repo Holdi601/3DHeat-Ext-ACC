@@ -9,6 +9,7 @@ executables run the same.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from . import __version__
@@ -53,7 +54,20 @@ def _extract(install: Path, source: MapSource, out: Path, log) -> list[Path]:
     track = find_track(install, source.id)
     if track is None:
         raise FileNotFoundError(f"{source.id} is no longer in {install}")
-    return write(track, out / "courses", log=log, install=install, key=find_key())
+    key = find_key()
+    if key is None and _has_scenery(out / "courses" / f"{track.key}.course.json"):
+        raise RuntimeError("kept as it is: this course holds the track's scenery, and without the archive's key "
+                           "only the bare road could be written over it")
+    return write(track, out / "courses", log=log, install=install, key=key)
+
+
+def _has_scenery(card: Path) -> bool:
+    """Whether the course beside this card was written with the track's scenery."""
+    try:
+        doc = json.loads(card.read_text(encoding="utf-8"))
+        return bool((doc.get("scenery") or {}).get("placements")) and card.with_name(card.name.replace(".course.json", ".glb")).is_file()
+    except (OSError, ValueError, AttributeError):
+        return False
 
 
 def _existing(out: Path, source: MapSource) -> list[Path]:

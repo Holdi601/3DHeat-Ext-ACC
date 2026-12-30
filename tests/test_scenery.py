@@ -149,3 +149,30 @@ def test_helpers_and_the_floating_track_map_are_left_out():
         assert skip(path), path
     for path in ("/Game/tracks/spa/materials/grandstand2.grandstand2", "/Game/tracks/common/props/barriers/type_A.type_A"):
         assert not skip(path), path
+
+
+def test_without_a_key_a_course_with_scenery_is_kept(tmp_path, monkeypatch):
+    """The bare road never replaces a course that holds the track's scenery."""
+    import json
+    from types import SimpleNamespace
+
+    from heat3d_ext_acc import course, standalone_spec
+
+    wrote = []
+    monkeypatch.setattr(course, "find_track", lambda install, name: SimpleNamespace(key="ring"))
+    monkeypatch.setattr(course, "write", lambda track, out, **k: wrote.append(k["key"]) or [])
+    monkeypatch.setattr(scenery, "find_key", lambda *a: None)
+    run = lambda: standalone_spec._extract(tmp_path, SimpleNamespace(id="ring"), tmp_path, print)  # noqa: E731
+    courses = tmp_path / "courses"
+    courses.mkdir()
+    (courses / "ring.glb").write_bytes(b"glTF")
+    (courses / "ring.course.json").write_text(json.dumps({"scenery": {"placements": 3}}))
+    with pytest.raises(RuntimeError, match="kept as it is"):
+        run()
+    assert wrote == []
+    (courses / "ring.course.json").write_text(json.dumps({"scenery": {"note": "no archive key"}}))
+    run()
+    monkeypatch.setattr(scenery, "find_key", lambda *a: b"k" * 32)
+    (courses / "ring.course.json").write_text(json.dumps({"scenery": {"placements": 3}}))
+    run()
+    assert wrote == [None, b"k" * 32]

@@ -6,8 +6,9 @@ line across the road where the game's line starts (its lap's start, where the
 game's lap position is 0).
 
 The track's own 3D models are in the game's Unreal archive, whose index is
-encrypted (see `paks.py`), so this is the shape the plain files give: the
-road's outline, height and banking, not its kerbs, walls or buildings.
+encrypted. With the archive's key (`scenery.py`) they are read from there and
+replace the road strip; without one this is the shape the plain files give:
+the road's outline, height and banking, not its kerbs, walls or buildings.
 
 Everything is in the game's own world frame (metres, Y up) - the frame the
 shared memory's positions are in - so a recorded lap lies on it as it is.
@@ -124,14 +125,38 @@ def build(track: Track) -> tuple[list, dict]:
     return parts, info
 
 
-def write(track: Track, out_dir: Path, log=print) -> list[Path]:
-    """`<track>.glb` and `<track>.course.json` in `out_dir`."""
-    from heat3d_ext_ac import glb
+def write(track: Track, out_dir: Path, log=print, *, install: Path | None = None, key: bytes | None = None,
+          scenery_on: bool = True) -> list[Path]:
+    """
+    `<track>.glb` and `<track>.course.json` in `out_dir`. With the archive's
+    key (`scenery.find_key`) the track's own scenery from the game's archive
+    joins the road and the racing line (`scenery.py`).
+    """
+    from . import glbscene
 
     parts, info = build(track)
+    images: list = []
+    kinds: list = []
+    if scenery_on and install is not None and key is not None:
+        from . import scenery
+
+        packages = scenery.open_packages(install, key)
+        s_parts, images, kinds, report = scenery.build(packages, track.key, log=log)
+        if s_parts or kinds:
+            # The game's own road is there: the line's road strip would lie in it.
+            parts = [p for p in parts if p.name != "ground:road"] + s_parts
+            info["source"] += "; scenery from the game's archive (AC2-WindowsNoEditor.pak, /Game/Maps/" + track.key + ")"
+            info["scenery"] = report.as_dict()
+    elif scenery_on and install is not None:
+        info["scenery"] = {"note": "no archive key: the racing line's road only (see `heat3d-acc-maps key --help`)"}
     out_dir.mkdir(parents=True, exist_ok=True)
     model = out_dir / f"{track.key}.glb"
-    size = glb.write(model, parts, extras={"game": "assetto-corsa-competizione", "track": track.key, "layout": "", "name": track.title})
+    info["parts"] = {}
+    for p in parts:
+        info["parts"][p.name] = info["parts"].get(p.name, 0) + int(len(p.triangles))
+    size = glbscene.write(model, parts, images=images, kinds=kinds,
+                          extras={"game": "assetto-corsa-competizione", "track": track.key, "layout": "", "name": track.title,
+                                  "extractor": __version__})
     card = out_dir / f"{track.key}.course.json"
     card.write_text(json.dumps(info, separators=(",", ":")), encoding="utf-8")
     log(f"wrote {model.name} ({size} bytes) and {card.name}")

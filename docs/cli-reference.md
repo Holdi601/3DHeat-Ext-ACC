@@ -47,7 +47,9 @@ options:
   --json
   --install INSTALL  the ACC folder, when it is in no Steam library
 
-usage: heat3d-acc-maps course [-h] [-o OUT] [--install INSTALL] what
+usage: heat3d-acc-maps course [-h] [-o OUT] [--key KEY] [--no-scenery]
+                              [--install INSTALL]
+                              what
 
 positional arguments:
   what               a track (spa, Paul_Ricard ...) or a lap or session file
@@ -57,6 +59,11 @@ options:
   -h, --help         show this help message and exit
   -o, --out OUT      the folder (default: $HEAT3D_LEVELS/assetto-corsa-
                      competizione/courses)
+  --key KEY          the game archive's AES key (64 hex digits, or a file
+                     holding it), if you hold one; else $HEAT3D_ACC_KEY or the
+                     key file %LOCALAPPDATA%/3DHeat/keys/assetto-corsa-
+                     competizione.key
+  --no-scenery       the road and the racing line only
   --install INSTALL  the ACC folder, when it is in no Steam library
 
 usage: heat3d-acc-maps cars [-h] [-o OUT] [--only [ONLY ...]]

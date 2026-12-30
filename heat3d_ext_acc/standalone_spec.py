@@ -17,7 +17,7 @@ from .app.spec import Check, GameSpec, Input, MapSource, Spec, Task, game_folder
 TOOL = "heat3d-acc-maps"
 SUBDIR = "assetto-corsa-competizione"
 #: Courses made by an older version than this are `outdated` (bump when the output changes).
-OUTPUT_VERSION = "0.1.0"
+OUTPUT_VERSION = "0.3.0"
 #: Content entry -> (title, the file it writes under the game's levels folder, the tool's verb).
 CONTENT = {
     "catalog": ("Catalogue (cars and tracks)", "catalogue.json", "catalogue"),
@@ -48,11 +48,12 @@ def _maps(install: Path) -> list[MapSource]:
 
 def _extract(install: Path, source: MapSource, out: Path, log) -> list[Path]:
     from .course import find_track, write
+    from .scenery import find_key
 
     track = find_track(install, source.id)
     if track is None:
         raise FileNotFoundError(f"{source.id} is no longer in {install}")
-    return write(track, out / "courses", log=log)
+    return write(track, out / "courses", log=log, install=install, key=find_key())
 
 
 def _existing(out: Path, source: MapSource) -> list[Path]:

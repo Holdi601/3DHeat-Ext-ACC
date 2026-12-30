@@ -9,9 +9,11 @@ nav_order: 1
 install and gives the [3DHeat](https://github.com/Holdi601/3DHeat) viewer what
 it needs to show your driving on the real track:
 
-- every **track** as a 3D course: the road between the track's edges, banked
-  as the ground is, the **racing line** and the **start line**, from the
-  racing line the game keeps for each track;
+- every **track** as a 3D course: the track's own scenery - road, kerbs,
+  walls, stands, buildings, trees - in its own pictures when you give the
+  tool the key of the game's archive (see "The track's scenery"), else the
+  road between the track's edges, banked as the ground is; with the **racing
+  line** and the **start line** the game keeps for each track;
 - a **car file** with every car's shape at true size for the Race tab - the
   same car from Assetto Corsa (the first game) where it has it, else the
   nearest counterpart (needs Assetto Corsa installed);
@@ -99,12 +101,39 @@ transform): `ground:road`, the road between the track's edges along the
 racing line, banked by the ground's normal; `line:racing`, the racing line;
 `marker:start-finish`, across the road where the game's line starts.
 
-It comes from the one plain file the install keeps per track,
+The line comes from the one plain file the install keeps per track,
 `AC2/Content/Cache/<track>/fastlane.ai`: the racing line every 5 m with the
 room to the left and right of it, the ground's normal and the forward
-direction. The track's 3D models (kerbs, walls, buildings) are in the game's
-Unreal archive, whose index is encrypted; the tool reads that archive's
-closing record (`paks`) and nothing more, so they are not part of the course.
+direction.
+
+**The track's scenery.** The track's 3D models are in the game's Unreal
+archive (`AC2-WindowsNoEditor.pak`), whose index is encrypted. The tool holds
+no key and recovers none. If you hold the archive's AES key, give it as
+`course --key <64 hex digits or a file>`, as `HEAT3D_ACC_KEY`, or put it in
+the key file `%LOCALAPPDATA%\3DHeat\keys\assetto-corsa-competizione.key`
+(one line; the 3DHeat app's extract uses that file). The course then holds the
+map's own models (`/Game/Maps/<track>`), read with
+[3DHeat GameFiles](https://github.com/Holdi601/3DHeat-GameFiles)' Unreal 4
+readers, in place of the road strip:
+
+- every placed model at its finest level, grouped by what it is
+  (`ground:road`, `ground:kerbs`, `ground:terrain`, `ground:sand`,
+  `structure:barriers`, `structure:objects` ...) and drawn in the material's
+  base colour picture (cut out where the material is masked, see-through
+  where it is translucent), else in its colour;
+- the trees, bushes, rocks, tyre walls, vehicles and crowds the map scatters
+  as instanced kinds (`plants:<track> <model>`, `props:<track> <model>`,
+  standard `EXT_mesh_gpu_instancing`) with every level of detail the model
+  has, switched at the game's own screen sizes: level i is drawn while the
+  model's bounding sphere covers at least its screen size of the screen's
+  height, written as `extras.lodDistances` at a 60-degree view
+  (d = r cot 30 deg / s);
+- left out: grass blades and track marbles (the game scatters millions of
+  them near the camera only), the game's helper shapes, collision models and
+  the far-view proxies.
+
+The card's `scenery` says what was read (models, triangles, those in
+pictures, kinds, pictures).
 
 **The course's card** (`.course.json`, `heat3d-ac-track`, as the Assetto
 Corsa tool writes it): track, name, official length and the line's own,

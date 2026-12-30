@@ -139,3 +139,13 @@ def test_course_without_a_key_is_the_lines_road(tmp_path, monkeypatch):
     assert {n["name"] for n in doc["nodes"]} >= {"ground:road", "line:racing"}
     info = json.loads(card.read_text())
     assert "no archive key" in info["scenery"]["note"]
+
+
+def test_helpers_and_the_floating_track_map_are_left_out():
+    skip = scenery.SKIP_MESH.search
+    for path in ("/Game/tracks/spa/materials/spa-TrackMap.spa-TrackMap", "/Game/tracks/cota/static_mesh/cota-trackmap.x",
+                 "/Engine/BasicShapes/Plane.Plane", "/Game/TrackActors/assets/SM_PlayerStart.SM_PlayerStart",
+                 "/Game/Maps/HLOD/Spa_0_HLOD.x", "/Game/tracks/spa/physics/01ASPH.x"):
+        assert skip(path), path
+    for path in ("/Game/tracks/spa/materials/grandstand2.grandstand2", "/Game/tracks/common/props/barriers/type_A.type_A"):
+        assert not skip(path), path

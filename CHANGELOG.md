@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.3.1
+
+- The track map outline each track keeps floating 150-450 m above itself (for the television graphics) is
+  left out of the scenery. Courses of 0.3.0 are outdated.
+
 ## 0.3.0
 
 - The track's own scenery when you hold the game archive's key (`course --key`, `HEAT3D_ACC_KEY` or the

@@ -25,8 +25,9 @@ What is drawn and how:
   median size.
 - Left out: grass blades and track marbles (the game scatters millions near
   the camera only), the game's helper shapes (player starts, cameras' boxes,
-  basic shapes, editor references), collision models and the far-view
-  proxies (HLOD), which repeat what is already there.
+  basic shapes, editor references, the track map outline every track floats
+  150-450 m above itself for the television graphics), collision models and
+  the far-view proxies (HLOD), which repeat what is already there.
 
 Unreal's frame (centimetres, X forward, Y right, Z up) becomes the game's
 world frame of the racing line and the shared memory: (x, z, y) / 100 - the
@@ -59,7 +60,7 @@ COT30 = 1.7320508
 
 SKIP_MESH = re.compile(
     r"^/Engine/|/TrackActors/|/characters/pit_crew/reference|/UltraDynamicSky/|/Maps/HLOD/|/physics/|"
-    r"Driver_podium|/marbles/|fireworks", re.I)
+    r"Driver_podium|/marbles/|fireworks|track_?map", re.I)
 #: Sections drawn in these materials are left out: rubber and marbles laid over the road.
 SKIP_MATERIAL = re.compile(r"/marbles|marbles\.|skidmark|rubber_?decal", re.I)
 GRASS = re.compile(r"grass|clover|herb|/marbles/|weed|flower", re.I)

@@ -17,7 +17,7 @@ from .app.spec import Check, GameSpec, Input, MapSource, Spec, Task, game_folder
 TOOL = "heat3d-acc-maps"
 SUBDIR = "assetto-corsa-competizione"
 #: Courses made by an older version than this are `outdated` (bump when the output changes).
-OUTPUT_VERSION = "0.3.0"
+OUTPUT_VERSION = "0.3.1"
 #: Content entry -> (title, the file it writes under the game's levels folder, the tool's verb).
 CONTENT = {
     "catalog": ("Catalogue (cars and tracks)", "catalogue.json", "catalogue"),

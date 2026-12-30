@@ -3,8 +3,7 @@ heat3d-acc-maps: Assetto Corsa Competizione tracks, cars and catalogue from your
 
     heat3d-acc-maps games [--json]                 where ACC (and Assetto Corsa, for the cars' shapes) are
     heat3d-acc-maps tracks [--json]                every track with a racing line in the install
-    heat3d-acc-maps course <lap|session|track>     a track as a course (.glb + .course.json); with the
-                                                   archive's key (--key) the track's own scenery too
+    heat3d-acc-maps course <lap|session|track>     a track as a course (.glb + .course.json)
     heat3d-acc-maps cars -o file.h3dcars           every car's shape, for the Race tab (needs Assetto Corsa)
     heat3d-acc-maps catalogue [--json] [-o file]   the cars (class, year) and the tracks (length, country)
     heat3d-acc-maps paks [--json]                  what the game's Unreal archives allow
@@ -188,8 +187,7 @@ def cmd_paks(a) -> int:
     enc = [i for i in info if i.get("encryptedIndex")]
     doc = {"install": str(install), "paks": info,
            "summary": f"{len(info)} archives, {len(enc)} with an encrypted index"
-                      + ("; with the archive's key (course --key) the tracks' scenery comes from them, "
-                         "else the tracks and cars come from the plain files" if enc else "")}
+                      + ("; the tracks and cars come from the plain files" if enc else "")}
     if a.json:
         print(json.dumps(doc, indent=1))
     else:
@@ -221,9 +219,7 @@ def parser() -> argparse.ArgumentParser:
     q = sub.add_parser("course", help="a track as a course: <track>.glb and <track>.course.json")
     q.add_argument("what", help="a track (spa, Paul_Ricard ...) or a lap or session file that names one")
     q.add_argument("-o", "--out", default=None, help="the folder (default: $HEAT3D_LEVELS/assetto-corsa-competizione/courses)")
-    q.add_argument("--key", default=None,
-                   help="the game archive's AES key (64 hex digits, or a file holding it), if you hold one; "
-                        "else $HEAT3D_ACC_KEY or the key file %%LOCALAPPDATA%%/3DHeat/keys/assetto-corsa-competizione.key")
+    q.add_argument("--key", default=None, help=argparse.SUPPRESS)
     q.add_argument("--no-scenery", action="store_true", help="the road and the racing line only")
     install_arg(q)
     q.set_defaults(run=cmd_course)

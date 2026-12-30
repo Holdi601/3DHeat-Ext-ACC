@@ -4,11 +4,9 @@
 install and gives the [3DHeat](https://github.com/Holdi601/3DHeat) viewer what
 it needs to show your driving on the real track:
 
-- every **track** as a 3D course: the track's own scenery - road, kerbs,
-  walls, stands, buildings, trees - in its own pictures when you give the
-  tool the key of the game's archive (see "The track's scenery"), else the
-  road between the track's edges, banked as the ground is; with the **racing
-  line** and the **start line** the game keeps for each track;
+- every **track** as a 3D course: the road between the track's
+  edges, banked as the ground is, with the **racing line** and the **start
+  line** the game keeps for each track;
 - a **car file** with every car's shape at true size for the Race tab - the
   same car from Assetto Corsa (the first game) where it has it, else the
   nearest counterpart (needs Assetto Corsa installed);
@@ -101,15 +99,10 @@ The line comes from the one plain file the install keeps per track,
 room to the left and right of it, the ground's normal and the forward
 direction.
 
-**The track's scenery.** The track's 3D models are in the game's Unreal
-archive (`AC2-WindowsNoEditor.pak`), whose index is encrypted. The tool holds
-no key and recovers none. If you hold the archive's AES key, give it as
-`course --key <64 hex digits or a file>`, as `HEAT3D_ACC_KEY`, or put it in
-the key file `%LOCALAPPDATA%\3DHeat\keys\assetto-corsa-competizione.key`
-(one line; the 3DHeat app's extract uses that file). The course then holds the
-map's own models (`/Game/Maps/<track>`), read with
-[3DHeat GameFiles](https://github.com/Holdi601/3DHeat-GameFiles)' Unreal 4
-readers, in place of the road strip:
+**Full courses.** By default a course is the road strip with the racing line
+and the start line. A course already in your levels folder that also holds the
+track's own models (its card has `scenery`) is kept as it is: an extract does
+not write the plain road over it, and says so. Such a full course holds:
 
 - every placed model at its finest level, grouped by what it is
   (`ground:road`, `ground:kerbs`, `ground:terrain`, `ground:sand`,

@@ -56,8 +56,8 @@ def _extract(install: Path, source: MapSource, out: Path, log) -> list[Path]:
         raise FileNotFoundError(f"{source.id} is no longer in {install}")
     key = find_key()
     if key is None and _has_scenery(out / "courses" / f"{track.key}.course.json"):
-        raise RuntimeError("kept as it is: this course holds the track's scenery, and without the archive's key "
-                           "only the bare road could be written over it")
+        raise RuntimeError("kept as it is: this is a full course with the track's own models, "
+                           "and only the plain road could be written over it")
     return write(track, out / "courses", log=log, install=install, key=key)
 
 

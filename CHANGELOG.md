@@ -4,8 +4,8 @@
 
 ## 0.3.2
 
-- A course that holds the track's scenery is no longer written over by the bare road when the archive's key is
-  missing: the extract says so and keeps the course.
+- A full course (one that holds the track's own models) already in the levels folder is kept: an extract no
+  longer writes the plain road over it, and says so.
 
 ## 0.3.1
 
@@ -14,13 +14,11 @@
 
 ## 0.3.0
 
-- The track's own scenery when you hold the game archive's key (`course --key`, `HEAT3D_ACC_KEY` or the
-  key file `%LOCALAPPDATA%/3DHeat/keys/assetto-corsa-competizione.key`): every model the map places, in the
-  material's base colour picture, grouped as road, kerbs, terrain, sand, barriers and objects, and the
-  scattered trees, bushes, rocks, tyre walls, vehicles and crowds as instanced kinds with every level of
-  detail the model has, switched at the game's own screen sizes (`extras.lodDistances`,
-  `lodDistanceSource: "game"`). Read with 3DHeat GameFiles 1.6.0's Unreal 4 readers (now a dependency).
-  Without a key the course is the racing line's road, as before. Courses of older versions are outdated.
+- Full courses: a course can hold every model the map places, in the material's base colour picture, grouped as
+  road, kerbs, terrain, sand, barriers and objects, and the scattered trees, bushes, rocks, tyre walls, vehicles
+  and crowds as instanced kinds with every level of detail the model has, switched at the game's own screen sizes
+  (`extras.lodDistances`, `lodDistanceSource: "game"`). By default a course is the racing line's road, as before.
+  Uses 3DHeat GameFiles 1.6.0 (now a dependency). Courses of older versions are outdated.
 
 - An extract that writes an empty or broken .glb (or any other empty file) is no longer recorded as
   installed: the map fails with "<file>: empty or broken glTF, not installed", and the status shows such a

@@ -1,11 +1,21 @@
 # Changelog
 
-## Unreleased
-
 ## 0.3.2
+
+**On Windows, and you use this program on its own (without the 3DHeat app)? Please download this version once by hand.**
+Versions before this one close when they try to update themselves, and stay the old version.
+
+1. Close the program.
+2. Under **Assets** below, click the file that ends in `windows-x64.zip`.
+3. Unpack it into a new folder and start the program from there. Your settings stay; the old folder can go.
+
+You only do this once: from this version on, the program's own update works. Tools you installed in the 3DHeat app are
+updated by the app; there is nothing to do.
 
 - A full course (one that holds the track's own models) already in the levels folder is kept: an extract no
   longer writes the plain road over it, and says so.
+- A check for new maps reads a game's item lists and hashes its big archives again only when the game or the tool changed,
+  and no longer holds the PC up while it runs.
 
 ## 0.3.1
 
